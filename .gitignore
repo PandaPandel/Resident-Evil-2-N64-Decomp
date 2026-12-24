@@ -1,0 +1,16 @@
+*.z64
+*.n64
+*.v64
+*baserom*
+build/
+asm/
+assets/
+.venv/
+__pycache__/
+permuter/
+# the toolchains `canon.py setup` fetches and builds
+vendor/
+# written by splat from re2.us.yaml on every split
+re2.ld
+undefined_funcs_auto.txt
+undefined_syms_auto.txt

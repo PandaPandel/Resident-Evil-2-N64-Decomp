@@ -1,0 +1,851 @@
+sha1: b7873c9c68bd5f241fb69178deb5c0716e46c7b1
+name: Resident Evil 2 (North America)
+# baserom/code.bin is made by `canon.py rom` (re2_rom.py codebin alone): the boot segment
+# and every deflate overlay, decompressed, one after another. The ROM's sha1 is in
+# re2.us.sha1.
+options:
+  basename: re2
+  target_path: baserom/code.bin
+  elf_path: build/re2.elf
+  base_path: .
+  platform: n64
+  compiler: GCC
+  # Overlays share VRAM slots: names carry the segment so they cannot collide
+  symbol_name_format: $VRAM_$SEG
+  hasm_in_src_path: True
+  disassemble_all: True
+  ld_script_path: re2.ld
+  # Pieces mix text and data out of section order (ovl001: microcode, text, data, a
+  # cache routine, data): link in ROM order, and let splat's pieces keep their own
+  # padding (a file's 16-byte alignment is in the bytes before it)
+  ld_legacy_generation: True
+  subalign: 4
+  ld_align_section_vram_end: False
+  find_file_boundaries: True
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  # include_asm.h, macro.inc and labels.inc are ours (tracked): splat must not rewrite them
+  generate_asm_macros_files: False
+  # numbered float registers ($f0): KMC's gas 2.6 (libultra's files) has no o32 names
+  mips_abi_float_regs: numeric
+  symbol_addrs_path:
+    - symbol_addrs.txt
+    - symbol_addrs_ida.txt
+  # ASCII only: a guessed non-ASCII string (C6 C6 at 0x800EAA58) is written to the .s as
+  # UTF-8 and assembles to other bytes
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - name: boot
+    type: code
+    start: 0x0
+    vram: 0x80000480
+    subalign: 16
+    subsegments:
+      - [0x0, hasm, entry]
+      - [0xA0, cpp, boot_main]
+      - [0x240, hasm, exceptasm]
+      - [0xD00, c, overlay_table]
+      - [0xD20, c, adler32]
+      - [0xF30, c, boot_heap]
+      - [0x1090, c, infblock]
+      - [0x1EE0, c, infcodes]
+      - [0x2740, c, inffast]
+      - [0x2B00, c, inflate]
+      - [0x3470, c, inftrees]
+      - [0x3EF0, c, infutil]
+      - [0x4070, cpp, inflater]
+      - [0x4460, c, zutil]
+      - [0x44B0, cpp, asset_load]
+      - [0x5C80, c, libgcc_udivdi3]
+      - [0x61D0, hasm, bzero]
+      - [0x6270, c, contreaddata]
+      - [0x6450, c, controller]
+      - [0x6760, c, cosf]
+      - [0x68B0, c, createmesgqueue]
+      - [0x68E0, c, createthread]
+      - [0x69B0, c, destroythread]
+      - [0x6A80, c, dpctr]
+      - [0x6AD0, c, dpsetstat]
+      - [0x6AE0, c, epidma]
+      - [0x6B80, hasm, getcount]
+      - [0x6B90, c, getthreadpri]
+      - [0x6BB0, c, gettime]
+      - [0x6C40, c, initialize]
+      - [0x6E50, hasm, getsr]
+      - [0x6E60, hasm, interrupt]
+      - [0x6EA0, hasm, invaldcache]
+      - [0x6F50, hasm, invalicache]
+      - [0x6FD0, c, jammesg]
+      - [0x7110, c, leointerrupt]
+      - [0x77A0, c, epirawdma]
+      - [0x7970, c, leodiskinit]
+      - [0x7A70, hasm, maptlbrdb]
+      - [0x7AD0, c, motor]
+      - [0x8320, c, contramread]
+      - [0x86F0, c, contramwrite]
+      - [0x8AB0, c, crc]
+      - [0x8B60, c, mtxutil]
+      - [0x8E40, c, perspective]
+      - [0x91C0, c, pfsallocatefile]
+      - [0x97B0, c, contpfs]
+      - [0xA240, c, pfsfilestate]
+      - [0xA480, c, pfsfreeblocks]
+      - [0xA590, c, pfsgetstatus]
+      - [0xA780, c, pfsinitpak]
+      - [0xA950, c, pfschecker]
+      - [0xB060, c, pfsisplug]
+      - [0xB340, c, pfsreadwritefile]
+      - [0xB770, c, pfssearchfile]
+      - [0xB900, c, pidma]
+      - [0xB9B0, c, pigetcmdq]
+      - [0xB9D0, c, pigetstat]
+      - [0xB9E0, c, pimgr]
+      - [0xBB70, c, cartrominit]
+      - [0xBC50, c, devmgr]
+      - [0xC010, c, epirawread]
+      - [0xC1A0, c, assert]
+      - [0xC1B0, c, epirawwrite]
+      - [0xC300, c, piacs]
+      - [0xC3F0, c, pirawdma]
+      - [0xC4C0, c, pirawread]
+      - [0xC560, c, recvmesg]
+      - [0xC690, c, resetglobalintmask]
+      - [0xC6E0, c, sendmesg]
+      - [0xC810, c, seteventmesg]
+      - [0xC870, hasm, setfpccsr]
+      - [0xC880, c, setglobalintmask]
+      - [0xC8C0, hasm, setintmask]
+      - [0xC960, hasm, setsr]
+      - [0xC970, c, setthreadpri]
+      - [0xCA40, c, settimer]
+      - [0xCAE0, c, siacs]
+      - [0xCBD0, c, sinf]
+      - [0xCD70, c, sirawdma]
+      - [0xCE30, c, si]
+      - [0xCE50, c, sirawread]
+      - [0xCEE0, c, sirawwrite]
+      - [0xCF50, c, sprintf]
+      - [0xCFE0, c, sptask]
+      - [0xD220, hasm, bcopy]
+      - [0xD540, c, sp]
+      - [0xD560, c, sprawdma]
+      - [0xD660, c, spsetpc]
+      - [0xD690, c, spsetstat]
+      - [0xD6A0, c, sptaskyielded]
+      - [0xD6F0, c, spgetstat]
+      - [0xD700, hasm, sqrtf]
+      - [0xD710, c, startthread]
+      - [0xD830, c, stopthread]
+      - [0xD8F0, c, stoptimer]
+      - [0xD9B0, hasm, setcompare]
+      - [0xD9C0, c, string]
+      - [0xDA50, c, thread]
+      - [0xDA90, c, timerintr]
+      - [0xDD90, c, us2dex]
+      - [0xDED0, c, viblack]
+      - [0xDF30, c, vi]
+      - [0xE040, c, vimgr]
+      - [0xE370, c, vigetcurrcontext]
+      - [0xE380, c, virtualtophysical]
+      - [0xE3E0, hasm, probetlb]
+      - [0xE4A0, c, visetevent]
+      - [0xE500, c, visetmode]
+      - [0xE550, c, visetspecial]
+      - [0xE6C0, c, visetxscale]
+      - [0xE790, c, visetyscale]
+      - [0xE7E0, c, viswapbuf]
+      - [0xE830, c, viswapcontext]
+      - [0xEB20, hasm, writebackdcache]
+      - [0xEBA0, hasm, writebackdcacheall]
+      - [0xEBD0, c, xprintf]
+      - [0xF600, c, xldtob]
+      - [0x10080, c, ldiv]
+      - [0x10240, c, libgcc_divdi3]
+      - [0x107F0, c, xlitob]
+      - [0x10A40, c, libgcc_umoddi3]
+      - [0x10F10, c, yieldthread]
+      - [0x10F60, c, aisetfreq]
+      - [0x11090, c, aisetnextbuf]
+      - [0x11130, c, ai]
+      - [0x11150, .rodata, boot_main]
+      - [0x11160, .rodata, infblock]
+      - [0x11200, .rodata, infcodes]
+      - [0x11260, .rodata, inffast]
+      - [0x112A0, .rodata, inflate]
+      - [0x11350, .rodata, inftrees]
+      - [0x113E0, .rodata, inflater]
+      - [0x113F0, .rodata, zutil]
+      - [0x11480, .rodata, asset_load]
+      - [0x114D0, .rodata, exceptasm]
+      - [0x11540, .rodata, libgcc_udivdi3]
+      - [0x11640, .rodata, cosf]
+      - [0x116A0, .rodata, libm_vals]
+      - [0x116B0, .rodata, perspective]
+      - [0x116F0, .rodata, devmgr]
+      - [0x11710, .rodata, epirawread]
+      - [0x11730, .rodata, pirawread]
+      - [0x11740, .rodata, setintmask]
+      - [0x117C0, .rodata, sinf]
+      - [0x11820, .rodata, sirawdma]
+      - [0x11830, .rodata, sirawread]
+      - [0x11840, .rodata, sirawwrite]
+      - [0x11860, .rodata, sprawdma]
+      - [0x11870, .rodata, visetxscale]
+      - [0x11880, .rodata, viswapcontext]
+      - [0x11890, .rodata, xprintf]
+      - [0x11A10, .rodata, xldtob]
+      - [0x11A80, .rodata, libgcc_divdi3]
+      - [0x11B80, .rodata, libgcc_umoddi3]
+      - [0x11C80, .rodata, aisetfreq]
+      - [0x11C90, .data, boot_main]
+      - [0x11CA0, .data, exceptasm]
+      - [0x11CD0, .data, overlay_table]
+      - [0x12110, .data, infblock]
+      - [0x12160, .data, inftrees]
+      - [0x12350, .data, infutil]
+      - [0x123A0, .data, inflater]
+      - [0x123B0, .data, zutil]
+      - [0x123E0, .data, asset_load]
+      - [0x12430, .data, controller]
+      - [0x12440, .data, initialize]
+      - [0x12460, .data, motor]
+      - [0x12470, .data, pimgr]
+      - [0x124A0, .data, piacs]
+      - [0x124B0, .data, siacs]
+      - [0x124C0, .data, thread]
+      - [0x124E0, .data, timerintr]
+      - [0x124F0, .data, vi]
+      - [0x12560, .data, vimgr]
+      - [0x12580, .data, vimodempallan1]
+      - [0x125D0, .data, vimodentsclan1]
+      - [0x12620, .data, vimodepallan1]
+      - [0x12670, .data, vitbl]
+      - [0x13390, .data, xprintf]
+      - [0x133E0, .data, xlitob]
+      - [0x13410, .data, aisetnextbuf]
+  - name: ovl001
+    type: code
+    start: 0x13420
+    vram: 0x80018A80
+    subalign: 16
+    subsegments:
+      - [0x13420, hasm, rspboot]
+      # RSP microcode text, named binaries (their data halves are after the last .rodata)
+      - { start: 0x134F0, type: textbin, use_src_path: True, name: rsp/gspFast3D }
+      - { start: 0x148F0, type: textbin, use_src_path: True, name: rsp/gspS2DEX_fifo }
+      - { start: 0x160E0, type: textbin, use_src_path: True, name: rsp/gspS2DEX2_fifo }
+      - { start: 0x179A0, type: textbin, use_src_path: True, name: rsp/gspF3DEX_fifo }
+      - { start: 0x18DD0, type: textbin, use_src_path: True, name: rsp/gspF3DEX2_fifo }
+      - { start: 0x1A160, type: textbin, use_src_path: True, name: rsp/gspF3DEX2_Rej_fifo }
+      - { start: 0x1B2F0, type: textbin, use_src_path: True, name: rsp/gspF3DEX2_Rej_xbus }
+      - { start: 0x1C490, type: textbin, use_src_path: True, name: rsp/gspS2DEX2_xbus }
+      - { start: 0x1DD60, type: textbin, use_src_path: True, name: rsp/aspMain }
+      - [0x1EB80, cpp, gfx]
+      - [0x20A70, cpp, main]
+      - [0x22D20, c, jcomapi]
+      - [0x22E20, c, jdapi]
+      - [0x23780, c, jdatasrc]
+      - [0x239A0, c, jdcoefct]
+      - [0x23D30, c, jdcolor]
+      - [0x23D70, cpp, jddctmgr]
+      - [0x24270, cpp, jdhuff]
+      - [0x24F40, c, jdmainct]
+      - [0x258B0, cpp, jdmarker]
+      - [0x27C30, cpp, jdmaster]
+      - [0x287E0, cpp, jdmerge]
+      - [0x28FA0, c, jdpostct]
+      - [0x29190, c, jdsample]
+      - [0x291E0, cpp, jerror]
+      - [0x292D0, cpp, jidctflt]
+      - [0x297A0, cpp, jidctfst]
+      - [0x29CF0, cpp, jidctred]
+      - [0x2A5D0, cpp, jmemansi]
+      - [0x2A6D0, cpp, jmemmgr]
+      - [0x2B870, c, jutils]
+      - [0x2B9A0, cpp, djpeg]
+      - [0x2BBA0, c, wrbmp]
+      - { start: 0x2BE30, type: textbin, use_src_path: True, name: rsp/imageScale }
+      - [0x2C3F0, cpp, cut_kind]
+      - [0x2C4B0, cpp, em_set]
+      - [0x2D4E0, cpp, em_sub]
+      - [0x31400, c, em_sub2]
+      - [0x31D50, cpp, esp]
+      - [0x34470, c, esp_r]
+      - [0x3B290, c, fixed_math]
+      - [0x3C9B0, hasm, fixed_matrix]
+      - [0x3D2B0, c, cam_projection]
+      - [0x3D730, cpp, prim_draw]
+      - [0x42740, c, math_tables]
+      - [0x42F60, c, mtxf]
+      - [0x44960, cpp, md_sub]
+      - [0x45170, cpp, mojidisp]
+      - [0x473E0, cpp, monitor]
+      - [0x47900, cpp, pad_history]
+      - [0x47B60, cpp, game_thread]
+      - [0x47D70, c, oba]
+      - [0x48720, cpp, oma]
+      - [0x4A3C0, cpp, om]
+      - [0x4BB10, cpp, pad]
+      - [0x4D910, cpp, pc_sys]
+      - [0x4EAC0, c, pc_event]
+      - [0x4FBB0, cpp, player]
+      - [0x54DA0, cpp, pl_wep]
+      - [0x5D300, cpp, room_pr2]
+      - [0x5DF80, cpp, room]
+      - [0x5FDA0, cpp, root_ck]
+      - [0x60920, cpp, sabun]
+      - [0x61180, cpp, sca]
+      - [0x65D00, cpp, sched]
+      - [0x67A80, cpp, sce0]
+      - [0x684D0, cpp, sce1]
+      - [0x6BB50, cpp, sce2]
+      - [0x6E080, cpp, sce_at]
+      - [0x6F940, cpp, line_scr]
+      - [0x6FA80, cpp, snd]
+      - [0x73510, c, snd_track]
+      - [0x73E40, c, spl]
+      - [0x75740, c, spl_sp]
+      - [0x763D0, cpp, spl_auto]
+      - [0x7B8C0, c, spl_sce]
+      - [0x7CBD0, cpp, str]
+      - [0x7CDB0, cpp, sub]
+      - [0x7EEE0, cpp, trans]
+      - [0x7FAB0, cpp, draw_queue]
+      - [0x82370, cpp, cont_thread]
+      - [0x82CF0, cpp, heap]
+      - [0x82F40, cpp, dma]
+      - [0x83310, cpp, joint]
+      - [0x858D0, cpp, topmem]
+      - [0x85AB0, cpp, status]
+      - [0x87CF0, cpp, st_sub00]
+      - [0x8D020, cpp, st_sub01]
+      - [0x8F070, cpp, st_sub02]
+      - [0x90510, cpp, st_sub04]
+      - [0x93F60, cpp, game]
+      - [0x95BD0, cpp, door]
+      - [0x967F0, cpp, sram]
+      - [0x96CE0, cpp, picture_scene]
+      - [0x992F0, cpp, movie_rsp]
+      - [0x99C60, cpp, movie_request]
+      - [0x99EF0, cpp, movie_frame]
+      - [0x9A1F0, c, seq]
+      - [0x9CEA0, c, hardware]
+      - [0xA0650, c, snd_rate]
+      - [0xA06E0, c, hw_volconv]
+      - [0xA0C00, c, synth]
+      - [0xA2FE0, c, s_data]
+      - [0xA3F40, c, snd3d]
+      - [0xA58D0, c, snd_math]
+      - [0xA5EC0, c, snd_midictrl]
+      - [0xA7500, c, synthdata]
+      - [0xA8AE0, c, synthvoice]
+      - [0xA9AF0, c, synthmacros]
+      - { start: 0xAD040, type: textbin, use_src_path: True, name: rsp/sndMixer }
+      - [0xADF80, c, snd_gsm]
+      - [0xAEE80, c, snd_dma]
+      - [0xAF270, c, snd_gsm_slot]
+      - [0xAF700, c, gsm_decode]
+      - [0xB0C00, hasm, gsm_synthesis]
+      - [0xB1200, .rodata, gfx]
+      - [0xB13D0, .rodata, main]
+      - [0xB1460, .rodata, jdapi]
+      - [0xB1470, .rodata, jdatasrc]
+      - [0xB1480, .rodata, jddctmgr]
+      - [0xB1640, .rodata, jdhuff]
+      - [0xB1800, .rodata, jdmaster]
+      - [0xB1820, .rodata, jerror]
+      - [0xB2960, .rodata, jidctflt]
+      - [0xB2980, .rodata, jmemmgr]
+      - [0xB2990, .rodata, djpeg]
+      - [0xB2FA0, .rodata, em_set]
+      - [0xB2FD0, .rodata, em_sub]
+      - [0xB3000, .rodata, em_sub2]
+      - [0xB3040, .rodata, esp]
+      - [0xB3050, .rodata, esp_r]
+      - [0xB3120, .rodata, fixed_math]
+      - [0xB3170, .rodata, cam_projection]
+      - [0xB31C0, .rodata, prim_draw]
+      - [0xB3280, .rodata, math_tables]
+      - [0xB3320, .rodata, mtxf]
+      - [0xB3360, .rodata, mojidisp]
+      - [0xB3440, .rodata, game_thread]
+      - [0xB34E0, .rodata, oma]
+      - [0xB34F0, .rodata, om]
+      - [0xB3540, .rodata, pc_sys]
+      - [0xB3570, .rodata, pc_event]
+      - [0xB3870, .rodata, player]
+      - [0xB39A0, .rodata, pl_wep]
+      - [0xB3AA0, .rodata, room_pr2]
+      - [0xB3B80, .rodata, room]
+      - [0xB3BE0, .rodata, sca]
+      - [0xB3C80, .rodata, sched]
+      - [0xB3E80, .rodata, sce1]
+      - [0xB4220, .rodata, sce2]
+      - [0xB4310, .rodata, sce_at]
+      - [0xB4330, .rodata, snd]
+      - [0xB43C0, .rodata, spl]
+      - [0xB4500, .rodata, spl_sp]
+      - [0xB4550, .rodata, spl_auto]
+      - [0xB4630, .rodata, spl_sce]
+      - [0xB4650, .rodata, sub]
+      - [0xB46F0, .rodata, draw_queue]
+      - [0xB4710, .rodata, cont_thread]
+      - [0xB4730, .rodata, dma]
+      - [0xB47D0, .rodata, status]
+      - [0xB4820, .rodata, st_sub00]
+      - [0xB4A10, .rodata, st_sub01]
+      - [0xB4A30, .rodata, st_sub02]
+      - [0xB4AC0, .rodata, st_sub04]
+      - [0xB4B90, .rodata, game]
+      - [0xB4D10, .rodata, door]
+      - [0xB4D90, .rodata, picture_scene]
+      - [0xB4E40, .rodata, movie_rsp]
+      - [0xB4EC0, .rodata, movie_frame]
+      - [0xB4EE0, .rodata, hardware]
+      - [0xB5020, .rodata, snd_rate]
+      - [0xB5030, .rodata, hw_volconv]
+      - [0xB50C0, .rodata, synth]
+      - [0xB50F0, .rodata, s_data]
+      - [0xB5100, .rodata, snd3d]
+      - [0xB5190, .rodata, snd_math]
+      - [0xB51A0, .rodata, snd_midictrl]
+      - [0xB51F0, .rodata, synthmacros]
+      - [0xB53D0, .rodata, snd_gsm]
+      - [0xB53F0, .data, ctors]
+      - { start: 0xB5400, type: rodatabin, use_src_path: True, name: rsp/gspFast3D, linker_section_order: .data }
+      - { start: 0xB5C00, type: rodatabin, use_src_path: True, name: rsp/gspS2DEX_fifo, linker_section_order: .data }
+      - { start: 0xB5FC0, type: rodatabin, use_src_path: True, name: rsp/gspS2DEX2_fifo, linker_section_order: .data }
+      - { start: 0xB6350, type: rodatabin, use_src_path: True, name: rsp/gspF3DEX_fifo, linker_section_order: .data }
+      - { start: 0xB6B50, type: rodatabin, use_src_path: True, name: rsp/gspF3DEX2_fifo, linker_section_order: .data }
+      - { start: 0xB6F70, type: rodatabin, use_src_path: True, name: rsp/gspF3DEX2_Rej_fifo, linker_section_order: .data }
+      - { start: 0xB7380, type: rodatabin, use_src_path: True, name: rsp/gspF3DEX2_Rej_xbus, linker_section_order: .data }
+      - { start: 0xB7790, type: rodatabin, use_src_path: True, name: rsp/gspS2DEX2_xbus, linker_section_order: .data }
+      - { start: 0xB7B20, type: rodatabin, use_src_path: True, name: rsp/aspMain, linker_section_order: .data }
+      - [0xB7DE0, .data, stacks]
+      - [0xBF7E0, .data, gfx]
+      - [0xC1FF0, .data, main]
+      - [0xE3BA0, .data, jdmerge]
+      - [0xE4BB0, .data, jmemansi]
+      - [0xE4BC0, .data, wrbmp]
+      - [0xE4BD0, .data, cut_kind]
+      - [0xE5340, .data, em_set]
+      - [0xE5BD0, .data, em_sub]
+      - [0xE62C0, .data, esp]
+      - [0xE9570, .data, fixed_math]
+      - [0xEA570, .data, cam_projection]
+      - [0xEA5A0, .data, prim_draw]
+      - [0xEA940, .data, math_tables]
+      - [0xF0770, .data, sin_table]
+      - [0xF4770, .data, mtxf]
+      - [0xF4780, .data, md_sub]
+      - [0xF4800, .data, mojidisp]
+      - [0x105C20, .data, monitor]
+      - [0x106000, .data, pad_history]
+      - [0x106020, .data, game_thread]
+      - [0x1061F0, .data, oma]
+      - [0x106440, .data, om]
+      - [0x1068E0, .data, pad]
+      - [0x106BC0, .data, pc_sys]
+      - [0x1082A0, .data, pc_event]
+      - [0x108370, .data, player]
+      - [0x1086C0, .data, pl_wep]
+      - [0x10BAB0, .data, room_pr2]
+      - [0x10BB10, .data, room]
+      - [0x10CEA0, .data, sabun]
+      - [0x10CEB0, .data, sca]
+      - [0x10D060, .data, sched]
+      - [0x10E140, .data, sce0]
+      - [0x10F880, .data, sce1]
+      - [0x10FA70, .data, sce2]
+      - [0x10FBD0, .data, sce_at]
+      - [0x10FC20, .data, line_scr]
+      - [0x10FD80, .data, snd]
+      - [0x115060, .data, spl]
+      - [0x1152D0, .data, spl_sp]
+      - [0x115720, .data, spl_auto]
+      - [0x115EB0, .data, spl_sce]
+      - [0x116090, .data, sub]
+      - [0x1171A0, .data, trans]
+      - [0x11F170, .data, draw_queue]
+      - [0x1215C0, .data, asset_ids]
+      - [0x1247D0, .data, cont_thread]
+      - [0x124A30, .data, model_ids]
+      - [0x126400, .data, heap]
+      - [0x126430, .data, dma]
+      - [0x1266B0, .data, joint]
+      - [0x1266C0, .data, topmem]
+      - [0x1266D0, .data, status]
+      - [0x129EE0, .data, st_sub00]
+      - [0x12A3D0, .data, st_sub01]
+      - [0x12A4C0, .data, st_sub02]
+      - [0x12A7B0, .data, item_data]
+      - [0x12B9C0, .data, st_sub04]
+      - [0x12BDF0, .data, game]
+      - [0x12C860, .data, door]
+      - [0x12CA80, .data, sram]
+      - [0x12CB10, .data, picture_scene]
+      - [0x12DA90, .data, movie_rsp]
+      - [0x12EDF0, .data, movie_request]
+      - [0x12EE00, .data, movie_frame]
+      - [0x12EE50, .data, movie_table]
+      - [0x1305E0, .data, hardware]
+      - [0x1305F0, .data, snd_rate]
+      - [0x130640, .data, hw_volconv]
+      - [0x130C50, .data, synth]
+      - [0x130C60, .data, snd_math]
+      - [0x131470, .data, synthmacros]
+      - { start: 0x131490, type: rodatabin, use_src_path: True, name: rsp/sndMixer, linker_section_order: .data }
+      - [0x1316C0, .data, snd_gsm]
+  - name: ovl002
+    type: code
+    start: 0x1316D0
+    vram: 0x8017B390
+    exclusive_ram_id: slot_8017B390
+    subalign: 16
+    subsegments:
+      - [0x1316D0, cpp, biniosim]
+      - [0x1321F0, cpp, getblk]
+      - [0x1333B0, c, gethdr]
+      - [0x134070, cpp, getpic]
+      - [0x135520, c, getvlc]
+      - [0x135D50, cpp, idct]
+      - [0x136330, cpp, movie_heap]
+      - [0x136410, cpp, motion]
+      - [0x136CE0, cpp, movie_play]
+      - [0x1372E0, cpp, mpeg2dec]
+      - { start: 0x13A320, type: textbin, use_src_path: True, name: rsp/movieConvert16 }
+      - { start: 0x13A730, type: textbin, use_src_path: True, name: rsp/movieConvert32 }
+      - { start: 0x13AAA0, type: textbin, use_src_path: True, name: rsp/movieCopy16 }
+      - { start: 0x13AC30, type: textbin, use_src_path: True, name: rsp/movieCopy32 }
+      - [0x13AD80, .rodata, biniosim]
+      - [0x13ADB0, .rodata, gethdr]
+      - [0x13ADE0, .data, biniosim]
+      - [0x13AE10, .data, getpic]
+      - [0x13AE30, .data, getvlc]
+      - [0x13B720, .data, movie_heap]
+      - [0x13B730, .data, movie_play]
+      - [0x13B760, .data, mpeg2dec]
+      - [0x13CF60, .data, idct]
+  - name: ovl003
+    type: code
+    start: 0x13D770
+    vram: 0x8015AFD0
+    exclusive_ram_id: slot_8015AFD0
+    subalign: 16
+    subsegments:
+      - [0x13D770, cpp, title]
+      - [0x142B30, .rodata, title]
+      - [0x142BE0, .data, title]
+  - name: ovl004
+    type: code
+    start: 0x144410
+    vram: 0x8017B390
+    exclusive_ram_id: slot_8017B390
+    subalign: 16
+    subsegments:
+      - [0x144410, cpp, mem_card]
+      - [0x1491F0, .rodata, mem_card]
+      - [0x1493F0, .data, mem_card]
+  - name: ovl005
+    type: code
+    start: 0x1529F0
+    vram: 0x8017B390
+    exclusive_ram_id: slot_8017B390
+    subalign: 16
+    subsegments:
+      - [0x1529F0, cpp, config]
+      - [0x1553C0, .rodata, config]
+      - [0x155400, .data, config]
+  - name: ovl007
+    type: code
+    start: 0x157BF0
+    vram: 0x8016E800
+    exclusive_ram_id: slot_8016E800
+    subalign: 16
+    subsegments:
+      - [0x157BF0, cpp, ending]
+      - [0x15AAB0, .rodata, ending]
+      - [0x15ABA0, .data, ending]
+  - name: ovl010
+    type: code
+    start: 0x15B6C0
+    vram: 0x8017B390
+    exclusive_ram_id: slot_8017B390
+    subalign: 16
+    subsegments:
+      - [0x15B6C0, c, diedemo]
+      - [0x15CB50, c, diespr]
+      - [0x15E620, .rodata, diespr]
+      - [0x15E670, .data, diedemo]
+      - [0x15EA10, .data, diespr]
+  - name: ovl011
+    type: code
+    start: 0x15EBC0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x15EBC0, cpp, em10]
+      - [0x16ABB0, .rodata, em10]
+      - [0x16AE60, .data, em10]
+  - name: ovl012
+    type: code
+    start: 0x16B750
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subsegments:
+      - [0x16B750, c, em20]
+      - [0x1706E0, .data, em20]
+  - name: ovl013
+    type: code
+    start: 0x170A30
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x170A30, cpp, em21]
+      - [0x175140, .rodata, em21]
+      - [0x175280, .data, em21]
+  - name: ovl014
+    type: code
+    start: 0x175440
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x175440, c, em22]
+      - [0x17BE10, .rodata, em22]
+      - [0x17C0A0, .data, em22]
+  - name: ovl015
+    type: code
+    start: 0x17C4C0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x17C4C0, c, em23]
+      - [0x180660, .rodata, em23]
+      - [0x1807F0, .data, em23]
+  - name: ovl016
+    type: code
+    start: 0x180AE0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x180AE0, c, em24]
+      - [0x185D40, .rodata, em24]
+      - [0x185F40, .data, em24]
+  - name: ovl017
+    type: code
+    start: 0x186340
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x186340, cpp, em25]
+      - [0x18C220, .rodata, em25]
+      - [0x18C2F0, .data, em25]
+  - name: ovl018
+    type: code
+    start: 0x18C6A0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x18C6A0, c, em26]
+      - [0x18D6A0, .rodata, em26]
+      - [0x18D6C0, .data, em26]
+  - name: ovl019
+    type: code
+    start: 0x18D740
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x18D740, c, em27]
+      - [0x190DE0, .rodata, em27]
+      - [0x190EC0, .data, em27]
+  - name: ovl020
+    type: code
+    start: 0x190FA0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x190FA0, c, em28]
+      - [0x1970E0, .rodata, em28]
+      - [0x1971E0, .data, em28]
+  - name: ovl021
+    type: code
+    start: 0x197590
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x197590, cpp, em29]
+      - [0x199060, .rodata, em29]
+      - [0x1990D0, .data, em29]
+  - name: ovl022
+    type: code
+    start: 0x1993C0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1993C0, cpp, em2a]
+      - [0x19D740, .rodata, em2a]
+      - [0x19D8C0, .data, em2a]
+  - name: ovl023
+    type: code
+    start: 0x19DFF0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x19DFF0, cpp, em2b]
+      - [0x1A22F0, .rodata, em2b]
+      - [0x1A2400, .data, em2b]
+  - name: ovl024
+    type: code
+    start: 0x1A29B0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subsegments:
+      - [0x1A29B0, c, em2c]
+  - name: ovl025
+    type: code
+    start: 0x1A2B80
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1A2B80, c, em2d]
+      - [0x1A3E60, .rodata, em2d]
+      - [0x1A3E80, .data, em2d]
+  - name: ovl026
+    type: code
+    start: 0x1A3FD0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subsegments:
+      - [0x1A3FD0, cpp, em2e]
+      - [0x1A9440, .data, em2e]
+  - name: ovl027
+    type: code
+    start: 0x1A96E0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1A96E0, c, em2f]
+      - [0x1AB6E0, .rodata, em2f]
+      - [0x1AB710, .data, em2f]
+  - name: ovl028
+    type: code
+    start: 0x1AB900
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1AB900, cpp, em30]
+      - [0x1B2970, .rodata, em30]
+      - [0x1B2AB0, .data, em30]
+  - name: ovl029
+    type: code
+    start: 0x1B2C90
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1B2C90, cpp, em31]
+      - [0x1BA620, .rodata, em31]
+      - [0x1BA6F0, .data, em31]
+  - name: ovl030
+    type: code
+    start: 0x1BA880
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1BA880, cpp, em33]
+      - [0x1C0820, .rodata, em33]
+      - [0x1C08C0, .data, em33]
+  - name: ovl031
+    type: code
+    start: 0x1C0BC0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1C0BC0, cpp, em34]
+      - [0x1CB020, .rodata, em34]
+      - [0x1CB150, .data, em34]
+  - name: ovl032
+    type: code
+    start: 0x1CB5A0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1CB5A0, c, em36]
+      - [0x1D06D0, .rodata, em36]
+      - [0x1D0790, .data, em36]
+  - name: ovl033
+    type: code
+    start: 0x1D0DC0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1D0DC0, cpp, em37]
+      - [0x1D6010, .rodata, em37]
+      - [0x1D6190, .data, em37]
+  - name: ovl034
+    type: code
+    start: 0x1D6550
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1D6550, c, em38]
+      - [0x1D6E00, .rodata, em38]
+      - [0x1D6E20, .data, em38]
+  - name: ovl035
+    type: code
+    start: 0x1D7380
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subalign: 16
+    subsegments:
+      - [0x1D7380, cpp, em3a]
+      - [0x1DBC80, .rodata, em3a]
+      - [0x1DBCB0, .data, em3a]
+  - name: ovl036
+    type: code
+    start: 0x1DBFD0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subsegments:
+      - [0x1DBFD0, c, em3b]
+      - [0x1DD2D0, .data, em3b]
+  - name: ovl037
+    type: code
+    start: 0x1DD3B0
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subsegments:
+      - [0x1DD3B0, c, em3e]
+      - [0x1DD610, .data, em3e]
+  - name: ovl038
+    type: code
+    start: 0x1DD650
+    vram: 0x80161C70
+    exclusive_ram_id: slot_80161C70
+    subsegments:
+      - [0x1DD650, c, em3f]
+      - [0x1DD980, .data, em3f]
+  - [0x1DD9C0]

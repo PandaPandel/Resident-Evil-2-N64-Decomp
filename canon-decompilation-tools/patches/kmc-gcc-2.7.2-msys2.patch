@@ -1,0 +1,14 @@
+Made on 2026-10-23. GCC's files are under the GNU General Public License, version 2 or later: include/libgcc/COPYING.
+
+diff --git a/gcc.c b/gcc.c
+--- a/gcc.c
++++ b/gcc.c
+@@ -175,7 +175,7 @@ extern char *getenv ();
+ extern int errno;
+ #endif
+
+-#ifndef DARWIN
++#if !defined(DARWIN) || defined(__CYGWIN__)
+ extern int sys_nerr;
+ #else
+ extern const int sys_nerr;

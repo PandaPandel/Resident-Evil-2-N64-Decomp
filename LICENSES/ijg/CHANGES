@@ -1,0 +1,33 @@
+What differs from release 5 (24-Sep-94) of the Independent JPEG Group's software.
+
+All files: only the decompressor is here. Each includes common.h and jpeg.h in place of jinclude.h, jpeglib.h and the
+other headers; comments are shortened. The functions release 5 makes static are global here (METHODDEF and LOCAL are
+empty), and the defines JPEG_INTERNALS and JMAKE_MSG_TABLE are gone. Twelve files are .cpp, because the game compiled
+them as C++.
+include/jpeg.h     the decompression side of jmorecfg.h, jpeglib.h, jpegint.h, jerror.h, jdct.h, jinclude.h, jmemsys.h
+                   and cdjpeg.h, in one file; backing_store_info has no temp_file, and MEMZERO calls jpeg_memset
+jcomapi, jdmarker, jdmaster   code unchanged
+jdapi       do_fancy_upsampling starts FALSE
+jdatasrc    reads with the game's Cd_read, buffer of 0xA000 bytes
+jdcoefct    decompress_read and decompress_output left out
+jdcolor     every function is empty
+jddctmgr    the JDCT_ISLOW case left out
+jdhuff      the NO_STRUCT_ASSIGN and SLOW_SHIFT_32 branches left out; the bit reading macros and process_restart stand
+            earlier in the file
+jdmainct    process_data_input_only and process_data_crank_post left out
+jdmerge     the colour tables are static arrays, filled once
+jdpostct    post_process_prepass and post_process_2pass left out
+jdsample    the functions are empty but for one line of noop_upsample
+jerror      no exit and no stderr; emit_message and format_message are empty; jerror.h's message table is written out in
+            the file, as jpeg_std_message_table
+jidctflt, jidctfst, jidctred   unused #if branches left out
+jmemansi    allocates from the memory of the depth picture or of the second frame buffer, frees nothing, no backing
+            store; jpeg_heap_alloc and jpeg_memset added
+jmemmgr     print_mem_stats and the JPEGMEM variable left out; the pool size tables stand before out_of_memory
+jutils      the FMEMCOPY and FMEMZERO branches left out
+djpeg       no command line, progress or signal handling; COM_handler skips the comment without printing it; BMP output
+            only, start_output not called; cderror.h's message table is written out in the file; main is the game's
+            jpeg_decode_to_buffer
+wrbmp       put_gray_rows, the header and colormap writers and the colour space check left out; no file is written: the
+            picture is scaled to the screen's size in memory (bg_scale_image_rsp) while the added gJpegOutputEnabled is
+            set

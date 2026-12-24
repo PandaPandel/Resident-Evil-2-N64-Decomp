@@ -1,0 +1,248 @@
+# The source files not built as plain SN64 C (canon.py toolchain_for): another compiler, or SN64 in another way.
+# Everything else is SN64 C.
+# kmc = KMC GCC 2.7.2 -O3 -G0 -mgp32 -mfp32 -funsigned-char -mips3, KMC's gas 2.6 (libultra 2.0D), with
+# lib/ultralib's headers and include/ultra_names.h (ultralib's names -> this ROM's symbols).
+# snlib = SN64, a library's object: its uninitialised globals are in .bss (MusyX, Factor 5's sound driver)
+# file             toolchain
+bzero              kmc   # bzero (libc bzero.s, source)
+contreaddata       kmc   # osContStartReadData, osContGetReadData, __osPackReadData
+controller         kmc   # osContInit, __osContGetInitData, __osPackRequestData
+cosf               kmc   # cosf.c
+createmesgqueue    kmc   # createmesgqueue.c
+createthread       kmc   # createthread.c
+destroythread      kmc   # destroythread.c
+dpctr              kmc   # osDpGetCounters
+dpsetstat          kmc   # dpsetstat.c
+epidma             kmc   # epidma.c
+exceptasm          kmc   # the exception handler and thread switch (exceptasm.s, source, with the game's additions)
+getcount           kmc   # osGetCount (ultralib getcount.s, source)
+getthreadpri       kmc   # osGetThreadPri
+gettime            kmc   # osGetTime
+initialize         kmc   # osInitialize
+getsr              kmc   # __osGetSR (ultralib getsr.s, source)
+interrupt          kmc   # __osDisableInt, __osRestoreInt (interrupt.s, source)
+invaldcache        kmc   # osInvalDCache (invaldcache.s, source)
+invalicache        kmc   # osInvalICache (invalicache.s, source)
+maptlbrdb          kmc   # osMapTLBRdb (maptlbrdb.s, source)
+bcopy              kmc   # bcopy (libc bcopy.s, source)
+setcompare         kmc   # __osSetCompare (setcompare.s, source)
+probetlb           kmc   # __osProbeTLB (probetlb.s, source)
+writebackdcache    kmc   # osWritebackDCache (writebackdcache.s, source)
+writebackdcacheall kmc   # osWritebackDCacheAll (writebackdcacheall.s, source)
+jammesg            kmc   # osJamMesg
+leointerrupt       kmc   # leointerrupt.c
+epirawdma          kmc   # epirawdma.c
+leodiskinit        kmc   # osLeoDiskInit
+motor              kmc   # osMotorStop, osMotorStart, osMotorInit
+contramread        kmc   # __osContRamRead, __osPackRamReadData
+contramwrite       kmc   # contramwrite.c
+crc                kmc   # crc.c
+mtxutil            kmc   # guMtxF2L, guMtxL2F, guMtxIdentF, guMtxIdent
+perspective        kmc   # guPerspectiveF, guPerspective
+pfsallocatefile    kmc   # pfsallocatefile.c
+contpfs            kmc   # contpfs.c
+pfsfilestate       kmc   # osPfsFileState
+pfsfreeblocks      kmc   # pfsfreeblocks.c
+pfsgetstatus       kmc   # pfsgetstatus.c
+pfsinitpak         kmc   # osPfsInitPak
+pfschecker         kmc   # osPfsChecker, corrupted_init, corrupted
+pfsisplug          kmc   # osPfsIsPlug, __osPfsRequestData, __osPfsGetInitData
+pfsreadwritefile   kmc   # pfsreadwritefile.c
+pfssearchfile      kmc   # pfssearchfile.c
+pidma              kmc   # pidma.c
+pigetcmdq          kmc   # pigetcmdq.c
+pigetstat          kmc   # pigetstat.c
+pimgr              kmc   # pimgr.c
+cartrominit        kmc   # cartrominit.c
+devmgr             kmc   # __osDevMgrMain
+epirawread         kmc   # epirawread.c
+assert             kmc   # assert.c
+epirawwrite        kmc   # osEPiRawWriteIo
+piacs              kmc   # __osPiCreateAccessQueue, __osPiGetAccess, __osPiRelAccess
+pirawdma           kmc   # pirawdma.c
+pirawread          kmc   # pirawread.c
+recvmesg           kmc   # osRecvMesg
+setfpccsr          kmc   # __osSetFpcCsr (setfpccsr.s, source)
+setglobalintmask   kmc   # __osSetGlobalIntMask
+setintmask         kmc   # osSetIntMask (setintmask.s, source, with its .rdata __osRcpImTable)
+resetglobalintmask kmc   # __osResetGlobalIntMask
+sendmesg           kmc   # sendmesg.c
+seteventmesg       kmc   # seteventmesg.c
+settimer           kmc   # osSetTimer
+siacs              kmc   # __osSiCreateAccessQueue, __osSiGetAccess, __osSiRelAccess
+setsr              kmc   # __osSetSR (setsr.s, source)
+setthreadpri       kmc   # osSetThreadPri
+sinf               kmc   # __sinf
+sirawdma           kmc   # __osSiRawStartDma
+si                 kmc   # __osSiDeviceBusy
+sirawread          kmc   # __osSiRawReadIo
+sirawwrite         kmc   # __osSiRawWriteIo
+sprintf            kmc   # sprintf, proutSprintf
+sptask             kmc   # osSpTaskLoad, osSpTaskStartGo
+sp                 kmc   # __osSpDeviceBusy
+sprawdma           kmc   # __osSpRawStartDma
+spsetpc            kmc   # spsetpc.c
+spsetstat          kmc   # spsetstat.c
+sptaskyielded      kmc   # sptaskyielded.c
+spgetstat          kmc   # __osSpGetStatus
+sqrtf              kmc   # sqrtf (gu sqrtf.s, source)
+startthread        kmc   # osStartThread
+stopthread         kmc   # osStopThread
+stoptimer          kmc   # osStopTimer
+string             kmc   # strchr, strlen, memcpy
+thread             kmc   # __osDequeueThread
+timerintr          kmc   # __osTimerServicesInit, __osTimerInterrupt, __osSetTimerIntr, __osInsertTimer
+us2dex             kmc   # us2dex.c
+viblack            kmc   # viblack.c
+vi                 kmc   # __osViInit
+vimgr              kmc   # vimgr.c
+vigetcurrcontext   kmc   # vigetcurrcontext.c
+virtualtophysical  kmc   # osVirtualToPhysical
+visetevent         kmc   # osViSetEvent
+visetmode          kmc   # osViSetMode
+vimodempallan1     kmc   # libultra's video modes
+vimodentsclan1     kmc   # libultra's video modes
+vimodepallan1      kmc   # libultra's video modes
+vitbl              kmc   # libultra's video modes
+visetspecial       kmc   # osViSetSpecialFeatures
+visetxscale        kmc   # osViSetXScale
+visetyscale       kmc   # osViSetYScale
+viswapbuf          kmc   # osViSwapBuffer
+viswapcontext      kmc   # __osViSwapContext
+xprintf            kmc   # _Printf, _Putfld
+xldtob             kmc   # _Ldtob, _Ldunscale, _Genld
+ldiv             kmc   # ldiv, lldiv
+# libgcc = a GCC snapshot from before 11 July 1997 (2.8.1 with one ChangeLog entry undone:
+# canon-decompilation-tools/patches/gcc-2.8.1-before-1997-07-11.patch), -O2 -mips2 -mcpu=r4300; gas 2.8.1 -mips3 -g
+libgcc_divdi3      libgcc  # __divdi3
+libgcc_udivdi3     libgcc  # __udivdi3
+libgcc_umoddi3     libgcc  # __umoddi3
+xlitob      kmc   # _Litob
+yieldthread        kmc   # osYieldThread
+ai                 kmc   # __osAiDeviceBusy
+aisetfreq          kmc   # osAiSetFrequency
+aisetnextbuf       kmc   # osAiSetNextBuffer
+# zlib = the game's zlib ("1.0", between 1.0-pre and 1.0.1): SN64 with 1.0.4's headers and MAX_WBITS 14 (canon.py)
+adler32            zlib  # adler32.c
+infblock           zlib  # infblock.c
+infcodes           zlib  # infcodes.c
+inffast            zlib  # inffast.c
+inflate            zlib  # inflate.c
+inftrees           zlib  # inftrees.c
+infutil            zlib  # infutil.c
+zutil              zutil # zutil.c: zcalloc, zcfree, built at -O1
+# kmc_g = kmc with gas -O00 (delay slots unfilled, no nops after mfhi: `addiu sp; jr ra; nop`)
+snd_gsm_slot       kmc_g # stream setup (snd_gsm_slot_init)
+gsm_decode         kmc_g
+seq                snlib # MusyX
+hardware           snlib # MusyX
+snd_rate           snlib # MusyX
+hw_volconv         snlib # MusyX
+synth              snlib # MusyX
+s_data             snlib # MusyX
+snd3d              snlib # MusyX
+snd_math           snlib # MusyX
+snd_midictrl       snlib # MusyX
+synthdata          snlib # MusyX
+synthvoice         snlib # MusyX
+synthmacros        snlib # MusyX
+snd_gsm            snlib # MusyX
+snd_dma            snlib # MusyX
+boot_heap          snlib # its variables, the shared one too, are in .bss
+
+# snpp = SN's C++ compiler (cc1pln64), the source wrapped in extern "C". A file is C++ only when its own bytes show it,
+# and what shows it stands beside its name. A file with nothing to show is C: it gives the same bytes either way.
+# "off": the instructions that differ when the same text is compiled as C. "without a value in .data": C puts a global
+# that has no value in .bss, C++ behind the file's own data.
+asset_load         snpp_zlib # it makes an Inflater: a class with a constructor and a destructor
+biniosim           snpp # 7 globals without a value in .data (gMovieReadPos)
+boot_main          snpp # it makes an Inflater: a class with a constructor and a destructor
+config             snpp # 26 globals without a value in .data (Cnf_debug)
+cont_thread        snpp # 8 globals without a value in .data (gContBitPattern)
+cut_kind           snpp # 1 global without a value in .data (gCutKindTable)
+djpeg              snpp # its strings and constants in C++'s order
+dma                snpp # 10 globals without a value in .data (gDmaInFlightCount)
+door               snpp # 3 globals without a value in .data (pDwork); as C Door_model_init 19 instructions off
+draw_queue         snpp # 2 globals without a value in .data (gTexTable)
+em10               snpp # it assigns a whole array (gIdentityRotation), 100 instructions off otherwise; 1 global without a value in .data (Em10_hajiki_no)
+em21               snpp # as C Em21_mv_quick_turn_i 30 instructions off
+em25               snpp # as C Em25_mv07 13, Em25_mv011 9 instructions off
+em29               snpp # as C Em29_fly 45 instructions off
+em2a               snpp # as C Em2a_brain 12, Em2a_damage_ck 4 instructions off
+em2b               snpp # as C Em12b 31 instructions off
+em2e               snpp # as C Em2e_Init 59, Em2e_Mv_struck001 7 instructions off
+em30               snpp # as C Em30_mv03 61, Em30_mv06 24, Em30_mv04 10 and 2 more instructions off
+em31               snpp # as C Em31_mv0b 31, Em31_mv04 29, Em31_mv06 23 and 1 more instructions off
+em33               snpp # as C Em33_Mv_atck10 20, Em33_Mv_walk 8 instructions off
+em34               snpp # as C Em34_mv02 9 instructions off
+em37               snpp # it assigns a whole array (gIdentityRotation), which only C++ can: memcpy and a struct copy are 262 instructions off
+em3a               snpp # as C Em3a_Mv_newfly30 18 instructions off
+em_set             snpp # it makes an Inflater: a class with a constructor and a destructor
+em_sub             snpp # 2 globals without a value in .data (gEmSubUnused); as C MulJh 13 instructions off
+ending             snpp # 25 globals without a value in .data (gEndingItemTex); as C ending_setup_next_game 26, credits_scroll 10 instructions off
+esp                snpp # 5 globals without a value in .data (Espid)
+game               snpp # 3 globals without a value in .data (gCamera); as C Game_loop 289 instructions off
+game_thread        snpp # 9 globals without a value in .data (gFrameBuffer0)
+getblk             snpp # as C Decode_MPEG2_Intra_Block 20, Decode_MPEG2_Non_Intra_Block 15 instructions off
+getpic             snpp # as C Decode_Picture 26, mpeg_decode_macroblocks 4 instructions off
+gfx                snpp # its string tables in source order, which C writes reversed; 32 globals without a value in .data (gRoomHeap)
+heap               snpp # 1 global without a value in .data (gHeapFirstBlock)
+idct               snpp # 2 globals without a value in .data (iclip)
+inflater           snpp_zlib # the class itself: two constructors and a destructor (zlib.h)
+jddctmgr           snpp # as C start_input_pass 51 instructions off; its strings and constants in C++'s order
+jdhuff             snpp # as C decode_mcu 51 instructions off
+jdmarker           snpp # as C get_dqt 38, get_sos 23, get_sof 12 and 1 more instructions off
+jdmaster           snpp # as C jpeg_calc_output_dimensions 13 instructions off
+jdmerge            snpp # 5 globals without a value in .data (merged_tabs_built)
+jerror             snpp # its strings and constants in C++'s order
+jidctflt           snpp # as C jpeg_idct_float 29 instructions off
+jidctfst           snpp # as C jpeg_idct_ifast 24 instructions off
+jidctred           snpp # as C jpeg_idct_2x2 28, jpeg_idct_4x4 25 instructions off
+jmemansi           snpp # 1 global without a value in .data (gJpegHeapUsed)
+jmemmgr            snpp # as C free_pool 10 instructions off
+joint              snpp # four whole-array assignments (100 to 170 off otherwise); 1 global without a value in .data (gAnimBlendFromPos)
+line_scr           snpp # 1 global without a value in .data (Line)
+main               snpp # G has a constructor, called from the file's own; 10 globals without a value in .data (G)
+md_sub             snpp # as C part_push_vertices_along_normals 34 instructions off
+mem_card           snpp # it reads the controllers' classes; 19 globals without a value in .data (Mcard)
+mojidisp           snpp # 6 globals without a value in .data (Moji)
+monitor            snpp # it makes an Inflater; 1 global without a value in .data (Monitor)
+motion             snpp # as C Dual_Prime_Arithmetic 48 instructions off
+movie_frame        snpp # 12 globals without a value in .data (gMoviePhase)
+movie_heap         snpp # 3 globals without a value in .data (gMovieHeapBanks)
+movie_play         snpp # it reads the controllers' classes; 10 globals without a value in .data (gMovieFileNum)
+movie_request      snpp # 1 global without a value in .data (gMovieIndex); as C movie_request 20 instructions off
+movie_rsp          snpp # 7 globals without a value in .data (gImageScaleWorkBuffer)
+mpeg2dec           snpp # 63 globals without a value in .data (gMovieUnusedWord); as C movie_play 5 instructions off
+om                 snpp # 12 globals without a value in .data (Om_fall_dir_x); as C Om_trans 129, Om_explosion_set 46, Om_init 16 instructions off
+oma                snpp # as C Oma_ck_om 30, Oma_pull 16, Oma_pull_hosei_x 12 and 1 more instructions off
+pad                snpp # the controllers' classes (pad_history.h); 5 globals without a value in .data (gRumbleMotor0Pool)
+pad_history        snpp # the controllers' classes: constructors, methods; 2 globals without a value in .data (gPadHistories)
+pc_sys             snpp # 2 globals without a value in .data (pCom_work)
+picture_scene      snpp # 28 globals without a value in .data (gPictureSceneBlankTim)
+pl_wep             snpp # four whole-array assignments (37 to 110 off otherwise); 1 global without a value in .data (gPlWeaponPartCount)
+player             snpp # 7 globals without a value in .data (gpPl_tmd_ptr); as C Pl_neck 69, Lim_dir_ck 32 instructions off
+prim_draw          snpp # as C prim_draw_sprt 202, prim_draw_line_f2 8 instructions off
+room               snpp # 2 globals without a value in .data (gLoadTraceSteps); as C Set_room 668, Replace_rdt 30 instructions off
+room_pr2           snpp # as C room_draw_pr2_depth 197, room_unpack_pr2 82, room_draw_pr2_images 38 instructions off; its strings and constants in C++'s order
+root_ck            snpp # as C kara_rootck2 91 instructions off
+sabun              snpp # 1 global without a value in .data (gSabunNoSharedVerts); as C Sa_parts_allmv 75, Sa_parts_offset_allmv 68, sabun_blend_shared_verts 49 and 2 more instructions off
+sca                snpp # 5 globals without a value in .data (Ceiling)
+sce0               snpp # 1 global without a value in .data (Sce)
+sce1               snpp # as C item_randomize_room_items 204 instructions off
+sce2               snpp # 2 globals without a value in .data (pSce_em)
+sce_at             snpp # 3 globals without a value in .data (Old_Fatari); as C Floor_check 23, Sce_at 6 instructions off
+sched              snpp # 32 globals without a value in .data (gSchedDpCounters); as C sched_reset_perf_timers 10 instructions off; its strings and constants in C++'s order
+snd                snpp # 26 globals without a value in .data (pBgm)
+spl_auto           snpp # 3 globals without a value in .data (Em_dir); as C Spl_em_pos_ck 36, Aida_mv00_br 14, Spl_em_cdir_ck 11 and 1 more instructions off
+sram               snpp # 3 globals without a value in .data (gSramDmaQueue)
+st_sub00           snpp # 4 globals without a value in .data (gItemPictureTex)
+st_sub01           snpp # 2 globals without a value in .data (gItemboxPulse)
+st_sub02           snpp # 7 globals without a value in .data (f_x)
+st_sub04           snpp # as C model_disp 19 instructions off
+status             snpp # 7 globals without a value in .data (St)
+str                snpp # strdup is `new u8[n + 1]`
+sub                snpp # 1 global without a value in .data (gCamTargetDist); as C light_build_room_lights 124, model_copy_for_obj 104, Mapping_tmd 97 and 1 more instructions off
+title              snpp # 5 globals without a value in .data (Ti); as C title_draw_yes_no_rows 106, Moji_Game_mode 28, Moji_Sound 28 and 1 more instructions off
+topmem             snpp # the game's operator new and delete; 1 global without a value in .data (gTopMemFreeEnd)
+trans              snpp # 2 globals without a value in .data (Trans)

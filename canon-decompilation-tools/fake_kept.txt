@@ -1,0 +1,37 @@
+# The FAKE marks kept as normal code, read by `canon.py done`. Each is of a kind the previous N64 decompilations keep; the
+# precedent is live code at the cited line (sm64-decomp at 9921382, oot-decomp at eb5dac74d, waverace64-decomp at 3c86d61). The number is what the plain form costs, in instructions.
+# One line per mark:  <file> | <the first words of the mark after FAKE: 60 characters are compared> | <decomp> <file>:<line> | <where it is, and its number>
+#
+# A do-while (0) round working code.
+src/main.cpp | the do-while round the first sched_perf_timer call: cse ends its first pass's block at the loop | sm64-decomp src/game/camera.c:6984 | Swap_Cbuff; without it 21 instructions differ
+src/mpeg2dec.cpp | the do-while: the game has a barrier to sched2 before the call and one after the store | sm64-decomp src/game/camera.c:6984 | movie_init_sequence's clip table; without it 6 differ
+src/spl.c | gives dst the tenth use that puts it in v0 before the values (without the loop 17 instructions diffe | sm64-decomp src/game/camera.c:6984 | Spl_chenge04; without it 17 differ
+#
+# An empty do-while (0).
+src/em28.c | holds the store above the next load, as the game has it (without it: 6 instructions differ) | waverace64-decomp src/audio/audio_general.c:216 | Em28_die00; without it 6 differ
+#
+# A loop written as a label and a goto.
+src/joint.cpp | as a do-while i counts more than pEm for a register, s2 and s3 swap (28 instructions differ) | oot-decomp src/audio/internal/load.c:172 | Joint_trans2; as a do-while 28 differ
+#
+# A local nothing uses: the game's frame has room for it.
+src/config.cpp | never used, as the two fades below have one (without it 4 instructions differ) | oot-decomp src/code/db_camera.c:1655 | Config_fade_in_wait; without it 4 differ
+src/door.cpp | the game's frame has 8 bytes more before buf (without it 13 instructions differ) | oot-decomp src/code/db_camera.c:1655 | Door_Trans; without it 13 differ
+src/ending.cpp | unused, the game's frame holds 0x10 bytes of locals (as Om_Jump_ck) | oot-decomp src/code/db_camera.c:1655 | ending_init; without it 16 differ
+#
+# A constant held in a local.
+src/pl_wep.cpp | the game's compiler took this 1 out of the loop (a plain 1: 3 instructions differ). loop.c | oot-decomp src/overlays/actors/ovl_Boss_Ganon2/z_boss_ganon2.c:502 | Pos_em_at_ck; a plain 1: 3 differ
+src/draw_queue.cpp | the word gSPNumLights stores. The game loads it again at both uses: it is live over the whole pass l | oot-decomp src/audio/internal/synthesis.c:385 | a display list word put together by hand (OoT's audio words are); the macro: 235 differ
+#
+# A store that is never read, in one arm of a test.
+src/st_sub00.cpp | a dead store keeps this test a branch. Where ok = 1 is one instruction right before the end of | sm64-decomp src/game/behaviors/bowser_puzzle_piece.inc.c:235 | St_menu0_file; without it 87 differ
+#
+# A test that leaves no code. OoT's have an empty body; this compiler drops those before it counts registers (measured: as far
+# off as no test), so these have a dead set. What was tested cannot be read from the bytes.
+src/prim_draw.cpp | a stand-in for a test that left no code; the original's words are unknown. Only the registers show i | oot-decomp src/audio/internal/load.c:2226 | tim_load; without it 41 differ
+src/sca.cpp | never true (Att is 16 bits) and no code is left of it: a stand-in, the original's words are unknown. | oot-decomp src/audio/internal/load.c:2226 | Sca_ck_hit; without it 18 differ
+src/sca.cpp | never true (level is a byte) and no code is left of it: a stand-in, the original's words are unknown | oot-decomp src/audio/internal/load.c:2226 | Sca_ck_hit_om; without it 13 differ
+src/esp_r.c | never true (a byte) and no code is left of it: a stand-in, the original's words are unknown. G's add | oot-decomp src/audio/internal/load.c:2226 | Esp_11; without it 5 differ
+#
+# Strings of functions nobody calls: the words are the game's bytes, the code round them is a guess.
+include/tm_rt.h | only the string survives, so the function's name, arguments and test are a guess from its text | oot-decomp src/boot/z_std_dma.c:405 | a string no code uses, in a check whose test is a guess
+include/devmenu.h | only the strings survive, so what the functions do around them is a guess | oot-decomp src/boot/z_std_dma.c:405 | strings no code uses, in debug prints whose tests are a guess

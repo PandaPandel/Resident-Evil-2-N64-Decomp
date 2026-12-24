@@ -1,0 +1,199 @@
+Resident Evil 2 (Nintendo 64) - decompilation credits
+
+This decompilation stands on the work of the N64 decompilation community. Every tool,
+library and project below was used or consulted to build it, and each credit was checked
+against the project's own source (its git history, README, LICENSE or package metadata).
+Authors are named as each project names them; "and contributors" means many more people
+whose work is in it.
+
+
+SPECIAL THANKS
+==============
+
+Tools that build this decompilation
+-----------------------------------
+
+splat - splits the ROM into assembly, data and C stubs, and writes the linker script
+  Ethan Roseman (ethteck), with Anghelo Carvajal, Alex Bates, Mark Street and contributors
+  https://github.com/ethteck/splat
+
+spimdisasm and rabbitizer - splat's MIPS disassembler and instruction decoder; rabbitizer
+also reads the game's code for the ROM tool
+  Anghelo Carvajal (AngheloAlf), Decompollaborate
+  https://github.com/Decompollaborate/spimdisasm
+  https://github.com/Decompollaborate/rabbitizer
+
+pygfxd and libgfxd - display lists; the matching tool writes the game's as gbi.h macros
+with them
+  pygfxd: Tharo, with Dragorn421, Ethan Roseman and contributors
+  https://github.com/Thar0/pygfxd
+  libgfxd: glank (glankk)
+  https://github.com/glankk/libgfxd
+
+n64img and crunch64 - splat's libraries for N64 images and compression
+  decompals: Ethan Roseman, Anghelo Carvajal, cadmic and contributors
+  https://github.com/decompals/n64img
+  https://github.com/decompals/crunch64
+
+PyYAML and intervaltree - Python libraries splat needs
+  PyYAML: Kirill Simonov; maintained by the YAML and Python communities
+  https://github.com/yaml/pyyaml
+  intervaltree: Chaim Leib Halbert, with Konstantin Tretyakov and contributors
+  https://github.com/chaimleib/intervaltree
+
+SN64 (cc1n64, cc1pln64, cppn64, asn64) - the original C and C++ compilers the game was built
+with, their preprocessor, and the assembler this build reproduces and is checked against
+  S.N. Systems Software Limited; the compilers are its version of GNU C 2.8.1
+  (the GNU Project / Free Software Foundation)
+  Released by Marijn van der Werf (marijnvdwerf): https://github.com/marijnvdwerf/sn64
+
+mips-gcc-2.7.2 and mips-binutils-2.6 - GCC 2.7.2 tailored to match KMC's, and its assembler,
+from source; they compile libultra
+  The GNU Project / Free Software Foundation (GCC and Binutils)
+  decompals: Ethan Roseman, Anghelo Carvajal, Mr-Wiseguy, pixel-stuck and contributors
+  https://github.com/decompals/mips-gcc-2.7.2
+  https://github.com/decompals/mips-binutils-2.6
+
+gcc-papermario - GCC 2.8.1 from source, as the Paper Mario decompilation keeps it; with one
+change undone it compiles the game's libgcc, and its source showed how the game's own
+compiler decides
+  The GNU Project / Free Software Foundation (GCC)
+  pmret: Ethan Roseman, Lightning (LightningTH) and contributors
+  https://github.com/pmret/gcc-papermario
+
+GNU Binutils (mips64-elf as, ld, objcopy, objdump, nm; and as 2.8.1 for libgcc)
+  The GNU Project / Free Software Foundation
+  https://sourceware.org/binutils/
+  Windows build from the libdragon toolchain (Jennifer Taylor (DragonMinded), Giovanni Bajo
+  (rasky), Ali Naci Erdem (anacierdem) and contributors):
+  https://github.com/DragonMinded/libdragon
+
+MSYS2 - its GCC and make build the old compilers and the asset packer on Windows; devkitPro's
+MSYS2 works too
+  MSYS2 (based on Cygwin): https://www.msys2.org
+  devkitPro: https://devkitpro.org
+  GCC and GNU make: the GNU Project / Free Software Foundation
+
+Git - fetches each source at its pinned commit
+  Linus Torvalds and contributors
+  https://git-scm.com
+
+Python - every build and analysis tool here is Python
+  The Python Software Foundation; created by Guido van Rossum
+  https://www.python.org
+
+
+Libraries in the game
+---------------------
+
+ultralib - the decompiled libultra (the N64 SDK library); its sources build and match the
+game's libultra 2.0D objects, and its headers serve the game's C and C++
+  decompals: Derek Hensley, Mr-Wiseguy, Anghelo Carvajal, Tharo, Ethan Roseman and
+  contributors
+  https://github.com/decompals/ultralib
+
+zlib - the game's file decompressor. The game's copy calls itself "1.0", from between 1.0-pre
+and 1.0.1; it is built here from the 1.0.4 source (adler32.c from 1.0-pre's) with the few
+differences marked. The compressor of 1.0.4 packs the files again as the game's own were
+packed
+  Jean-loup Gailly and Mark Adler
+  https://github.com/madler/zlib
+
+The Independent JPEG Group's JPEG software, release 5 - the game's picture decoder, from the
+original source. This software is based in part on the work of the Independent JPEG Group.
+  Tom Lane, Philip Gladstone, Luis Ortiz, Jim Boucher, Lee Crocker, George Phillips,
+  Davide Rossi, Ge' Weijers and other members of the Independent JPEG Group
+  https://ijg.org
+
+mpeg2decode 1.2 - the decoder inside the game's movie player
+  MPEG Software Simulation Group (Stefan Eckart and Chad Fogg)
+  Read in the copy the LLVM project keeps in its test suite:
+  https://github.com/llvm/llvm-test-suite/tree/main/MultiSource/Benchmarks/mediabench/mpeg2
+
+libgsm - the GSM 06.10 speech library; the game's voice decoder does the same work, and its
+routines have libgsm's names here
+  Jutta Degener and Carsten Bormann, Technische Universitaet Berlin
+  https://www.quut.com/gsm/
+
+MusyX - the game's sound driver
+  Factor 5
+  Many names of its functions, structures and variables come from the decompilation of the
+  GameCube's MusyX: Phillip Stephens (Antidote), Henrique Gemignani Passos Lima,
+  Luke Street (encounter), Dávid Balatoni and contributors
+  https://github.com/AxioDL/musyx
+
+libgcc - GCC 2.8.1's 64-bit division, from the original source
+  Free Software Foundation
+  https://gcc.gnu.org
+
+
+Tools used to write it
+----------------------
+
+m2c (formerly mips_to_c) - the first C draft of each function
+  Matt Kempster and Zach Banks (authors); maintained by Simon Lindholm, with contributors
+  https://github.com/matt-kempster/m2c
+
+decomp-permuter - searches for C that compiles to the game's instructions
+  Simon Lindholm, with Synray, Dane Bouchie, Snuffy and contributors
+  https://github.com/simonlindholm/decomp-permuter
+
+pycparser - the C parser inside decomp-permuter and m2c
+  Eli Bendersky
+  https://github.com/eliben/pycparser
+
+mips-binutils-egcs-2.9.5 - an assembler for the game's own code, when one function was
+compared with it
+  The GNU Project / Free Software Foundation (Binutils)
+  decompals: Anghelo Carvajal, AltoXorg, Tharo and pixel-stuck
+  https://github.com/decompals/mips-binutils-egcs-2.9.5
+
+IDA Pro - found where the game's functions begin and end, and was used to study its code and
+its compiler
+  Hex-Rays
+  https://hex-rays.com/ida-pro
+
+
+Projects consulted
+------------------
+
+RE2 Studio - a romhacking suite for this game; it was the first guide to how the ROM is laid out
+and how its files are stored. None of its code is here: our tools are written from the game's own
+code
+  Theanine3D (Pedro Valencia Oseguera)
+  https://github.com/theanine3D/re2studio
+
+OpenBiohazard2 - an open source engine for the original Resident Evil 2; it gave the lengths of
+seven of the room script's instructions, the ones whose handlers jump
+  Samuel Yuan and contributors
+  https://github.com/OpenBiohazard2/OpenBiohazard2
+
+Castlevania: Symphony of the Night - its copy of the PlayStation library's libgpu.h gave the
+fields of the game's drawing packets their names
+  Luciano Ciccariello (Xeeynamo), bismurphy, sozud, gamezter, Josh Schreuder and contributors
+  https://github.com/Xeeynamo/sotn-decomp
+
+Turok 2: Seeds of Evil - its rules for making GNU as assemble as asn64 does were the start of
+ours
+  Miguel García (mgrz18)
+  https://github.com/mgrz18/turok2-decomp
+
+Super Mario 64 - its rspboot source was the model for ours, its F3DEX files confirmed one of
+the microcodes, its way of writing a game's text as words is ours too, and it is the precedent
+for some of the FAKE marks that are kept
+  n64decomp
+  https://github.com/n64decomp/sm64
+
+The Legend of Zelda: Ocarina of Time - the precedent for most of the FAKE marks that are kept
+and, with Super Mario 64, for keeping hand-written assembly as source; its way of laying out
+libgcc's files is ours too
+  zeldaret and contributors
+  https://github.com/zeldaret/oot
+
+Wave Race 64 - the precedent for one of the FAKE marks that are kept
+  LLONSIT, sonicdcer, theboy181 and contributors
+  https://github.com/LLONSIT/Wave-Race-64
+
+
+And to everyone in the N64 decompilation community whose tools, documentation and finished
+decompilations made this one possible.

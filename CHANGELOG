@@ -1,0 +1,8 @@
+Resident Evil 2 (Nintendo 64) - decompilation changelog
+Newest entry on top.
+
+2026-12-24
+- First public release. Every function and every table of the US cartridge (1.0) builds from source to the original's
+  SHA-1: C and C++, and the few routines their authors wrote in assembly. Everything has a name, the authors' own where
+  it is known. The messages are words, and the game's 7,607 files are extracted into real formats and packed again as the
+  game's own tools packed them. README.md tells how to build it. Earlier history is kept privately.

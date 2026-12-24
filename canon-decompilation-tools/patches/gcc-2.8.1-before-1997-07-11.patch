@@ -1,0 +1,325 @@
+GCC 2.8.1's MIPS port as it was before 11 July 1997: the compiler of the game's libgcc
+(__udivdi3, __divdi3, __umoddi3). It undoes one entry of GCC's ChangeLog:
+
+  Fri Jul 11 09:49:15 1997  Jeffrey A Law  (law@cygnus.com)
+	* mips.c (epilogue_reg_mentioned_p): Delete unused function.
+	(mips_epilogue_delay_slots): Likewise.
+	(function_epilogue): Greatly simplify.
+	* mips.h (DELAY_SLOTS_FOR_EPILOGUE): Delete.
+	(ELIGIBLE_FOR_EPILOGUE_DELAY): Likewise.
+	* mips.md (return): Remove expander and change the pattern to
+	look like a standard "return" insn.
+	(epilogue expander): Enable.
+
+The code put back is GCC 2.7.2's. With it the epilogue is printed, not RTL, so gas and not
+reorg.c sees its `j $31`; and reorg.c does not take the parallel return for a RETURN, so the
+registers a function returns stay live to its end. Both show in the game's delay slots.
+Applies to pmret/gcc-papermario at the commit canon.py pins. Made on 2026-12-22. GCC's files are under the GNU
+General Public License, version 2 or later: include/libgcc/COPYING.
+
+diff --git a/config/mips/mips.c b/config/mips/mips.c
+index 2d18f59..1b41b33 100644
+--- a/config/mips/mips.c
++++ b/config/mips/mips.c
+@@ -5552,17 +5552,216 @@ mips_expand_prologue ()
+ }
+ 
+ 
+-/* Do any necessary cleanup after a function to restore stack, frame, and regs. */
+-
+ #define RA_MASK ((long) 0x80000000) /* 1 << 31 */
+ #define PIC_OFFSET_TABLE_MASK (1 << (PIC_OFFSET_TABLE_REGNUM - GP_REG_FIRST))
+ 
++/* Return TRUE if any register used in the epilogue is used.  This to insure
++   any insn put into the epilogue delay slots is safe.  */
++
++int
++epilogue_reg_mentioned_p (insn)
++     rtx insn;
++{
++  register char *fmt;
++  register int i;
++  register enum rtx_code code;
++  register int regno;
++
++  if (insn == (rtx)0)
++    return 0;
++
++  if (GET_CODE (insn) == LABEL_REF)
++    return 0;
++
++  code = GET_CODE (insn);
++  switch (code)
++    {
++    case REG:
++      regno = REGNO (insn);
++      if (regno == STACK_POINTER_REGNUM)
++	return 1;
++
++      if (regno == FRAME_POINTER_REGNUM && frame_pointer_needed)
++	return 1;
++
++      if (!call_used_regs[regno])
++	return 1;
++
++      if (regno != MIPS_TEMP1_REGNUM && regno != MIPS_TEMP2_REGNUM)
++	return 0;
++
++      if (!current_frame_info.initialized)
++	compute_frame_size (get_frame_size ());
++
++      return (current_frame_info.total_size >= 32768);
++
++    case SCRATCH:
++    case CC0:
++    case PC:
++    case CONST_INT:
++    case CONST_DOUBLE:
++      return 0;
++    }
++
++  fmt = GET_RTX_FORMAT (code);
++  for (i = GET_RTX_LENGTH (code) - 1; i >= 0; i--)
++    {
++      if (fmt[i] == 'E')
++	{
++	  register int j;
++	  for (j = XVECLEN (insn, i) - 1; j >= 0; j--)
++	    if (epilogue_reg_mentioned_p (XVECEXP (insn, i, j)))
++	      return 1;
++	}
++      else if (fmt[i] == 'e' && epilogue_reg_mentioned_p (XEXP (insn, i)))
++	return 1;
++    }
++
++  return 0;
++}
++
++/* Define the number of delay slots needed for the function epilogue.
++
++   On the mips, we need a slot if either no stack has been allocated,
++   or the only register saved is the return register.  */
++
++int
++mips_epilogue_delay_slots ()
++{
++  if (!current_frame_info.initialized)
++    (void) compute_frame_size (get_frame_size ());
++
++  if (current_frame_info.total_size == 0)
++    return 1;
++
++  if (current_frame_info.mask == RA_MASK && current_frame_info.fmask == 0)
++    return 1;
++
++  return 0;
++}
++
++/* Do any necessary cleanup after a function to restore stack, frame, and regs. */
++
++
+ void
+ function_epilogue (file, size)
+      FILE *file;
+      int size;
+ {
+   char *fnname;
++  long tsize;
++  char *sp_str = reg_names[STACK_POINTER_REGNUM];
++  char *t1_str = reg_names[MIPS_TEMP1_REGNUM];
++  rtx epilogue_delay = current_function_epilogue_delay_list;
++  int noreorder = (epilogue_delay != 0);
++  int noepilogue = FALSE;
++  int load_only_r31;
++  rtx tmp_rtx = (rtx)0;
++
++  size = MIPS_STACK_ALIGN (size);
++  tsize = (!current_frame_info.initialized)
++		? compute_frame_size (size)
++		: current_frame_info.total_size;
++
++  if (tsize == 0 && epilogue_delay == 0)
++    {
++      rtx insn = get_last_insn ();
++
++      /* If the last insn was a BARRIER, we don't have to write any code
++	 because a jump (aka return) was put there.  */
++      if (GET_CODE (insn) == NOTE)
++	insn = prev_nonnote_insn (insn);
++      if (insn && GET_CODE (insn) == BARRIER)
++	noepilogue = TRUE;
++
++      noreorder = FALSE;
++    }
++
++  if (!noepilogue)
++    {
++      /* In the reload sequence, we don't need to fill the load delay
++	 slots for most of the loads, also see if we can fill the final
++	 delay slot if not otherwise filled by the reload sequence.  */
++
++      if (noreorder)
++	fprintf (file, "\t.set\tnoreorder\n");
++
++      if (tsize > 32767)
++	{
++	  fprintf (file, "\tli\t%s,0x%.08lx\t# %ld\n", t1_str, (long)tsize, (long)tsize);
++	  tmp_rtx = gen_rtx (REG, Pmode, MIPS_TEMP1_REGNUM);
++	}
++
++      if (frame_pointer_needed)
++	fprintf (file, "\tmove\t%s,%s\t\t\t# sp not trusted here\n",
++		 sp_str, reg_names[FRAME_POINTER_REGNUM]);
++
++      save_restore_insns (FALSE, tmp_rtx, tsize, file);
++
++      load_only_r31 = (((current_frame_info.mask
++			 & ~ (TARGET_ABICALLS && ! (mips_abi != ABI_32 && mips_isa >= 3)
++			      ? PIC_OFFSET_TABLE_MASK : 0))
++			== RA_MASK)
++		       && current_frame_info.fmask == 0);
++
++      if (noreorder)
++	{
++	  /* If the only register saved is the return address, we need a
++	     nop, unless we have an instruction to put into it.  Otherwise
++	     we don't since reloading multiple registers doesn't reference
++	     the register being loaded.  */
++
++	  if (load_only_r31)
++	    {
++	      if (epilogue_delay)
++		  final_scan_insn (XEXP (epilogue_delay, 0),
++				   file,
++				   1,	 		/* optimize */
++				   -2,	 		/* prescan */
++				   1);			/* nopeepholes */
++	      else
++		{
++		  fprintf (file, "\tnop\n");
++		}
++	    }
++
++	  fprintf (file, "\tj\t%s\n", reg_names[GP_REG_FIRST + 31]);
++
++	  if (tsize > 32767)
++	    fprintf (file, "\t%s\t%s,%s,%s\n",
++		     TARGET_LONG64 ? "daddu" : "addu",
++		     sp_str, sp_str, t1_str);
++
++	  else if (tsize > 0)
++	    fprintf (file, "\t%s\t%s,%s,%d\n",
++		     TARGET_LONG64 ? "daddu" : "addu",
++		     sp_str, sp_str, tsize);
++
++	  else if (!load_only_r31 && epilogue_delay != 0)
++	    final_scan_insn (XEXP (epilogue_delay, 0),
++			     file,
++			     1, 		/* optimize */
++			     -2, 		/* prescan */
++			     1);		/* nopeepholes */
++
++	  fprintf (file, "\t.set\treorder\n");
++	}
++
++      else
++	{
++	  if (tsize > 32767)
++	    fprintf (file, "\t%s\t%s,%s,%s\n",
++		     TARGET_LONG64 ? "daddu" : "addu",
++		     sp_str, sp_str, t1_str);
++
++	  else if (tsize > 0)
++	    fprintf (file, "\t%s\t%s,%s,%d\n",
++		     TARGET_LONG64 ? "daddu" : "addu",
++		     sp_str, sp_str, tsize);
++
++	  fprintf (file, "\tj\t%s\n", reg_names[GP_REG_FIRST + 31]);
++	}
++    }
+ 
+ #ifndef FUNCTION_NAME_ALREADY_DECLARED
+   /* Get the function name the same way that toplev.c does before calling
+@@ -5699,7 +5898,7 @@ mips_expand_epilogue ()
+              tsize_rtx));
+     }
+ 
+-  emit_jump_insn (gen_return_internal ());
++  emit_jump_insn (gen_return_internal (gen_rtx (REG, Pmode, GP_REG_FIRST + 31)));
+ }
+ 
+ 
+diff --git a/config/mips/mips.h b/config/mips/mips.h
+index c1120a3..ecc9aef 100644
+--- a/config/mips/mips.h
++++ b/config/mips/mips.h
+@@ -2259,6 +2259,22 @@ typedef struct mips_args {
+ 
+ #define FUNCTION_EPILOGUE(FILE, SIZE) function_epilogue(FILE, SIZE)
+ 
++/* Define the number of delay slots needed for the function epilogue.
++
++   On the mips, we need a slot if either no stack has been allocated,
++   or the only register saved is the return register.  */
++
++#define DELAY_SLOTS_FOR_EPILOGUE mips_epilogue_delay_slots ()
++
++/* Define whether INSN can be placed in delay slot N for the epilogue.
++   No references to the stack must be made, since on the MIPS, the
++   delay slot is done after the stack has been cleaned up.  */
++
++#define ELIGIBLE_FOR_EPILOGUE_DELAY(INSN,N)				\
++  (get_attr_dslot (INSN) == DSLOT_NO					\
++   && get_attr_length (INSN) == 1					\
++   && ! epilogue_reg_mentioned_p (PATTERN (INSN)))
++
+ /* Tell prologue and epilogue if register REGNO should be saved / restored.  */
+ 
+ #define MUST_SAVE_REGISTER(regno) \
+diff --git a/config/mips/mips.md b/config/mips/mips.md
+index a3ac491..dcaa690 100644
+--- a/config/mips/mips.md
++++ b/config/mips/mips.md
+@@ -6511,34 +6511,21 @@ move\\t%0,%z4\\n\\
+    (set_attr "mode"	"none")
+    (set_attr "length"	"0")])
+ 
+-(define_expand "epilogue"
+-  [(const_int 2)]
+-  ""
+-  "
+-{
+-  if (mips_isa >= 0)            /* avoid unused code warnings */
+-    {
+-      mips_expand_epilogue ();
+-      DONE;
+-    }
+-}")
++;; The epilogue is text (function_epilogue), as in GCC 2.7.2.
+ 
+ ;; Trivial return.  Make it look like a normal return insn as that
+ ;; allows jump optimizations to work better .
+-(define_insn "return"
+-  [(return)]
++(define_expand "return"
++  [(parallel [(return)
++	      (use (reg:SI 31))])]
+   "mips_can_use_return_insn ()"
+-  "%*j\\t$31"
+-  [(set_attr "type"	"jump")
+-   (set_attr "mode"	"none")
+-   (set_attr "length"	"1")])
++  "")
+ 
+-;; Normal return.
+ (define_insn "return_internal"
+-  [(use (reg:SI 31))
+-   (return)]
++  [(parallel [(return)
++              (use (match_operand:SI 0 "register_operand" "d"))])]
+   ""
+-  "%*j\\t$31"
++  "%*j\\t%0"
+   [(set_attr "type"	"jump")
+    (set_attr "mode"	"none")
+    (set_attr "length"	"1")])

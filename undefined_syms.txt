@@ -1,0 +1,40 @@
+/* The routines ovl001's per-kind table points at in the second overlay slot (Em_move_tbl_set): each the
+   routine of its name, in the relocated copy 0xCB90 higher (overlays 39-66), so no C of its own. The first slot's
+   are the overlays' own functions. */
+Em110_slot1 = Em110 + 0xCB90;
+Em120_slot1 = Em120 + 0xCB90;
+Em121_slot1 = Em121 + 0xCB90;
+Em122_slot1 = Em122 + 0xCB90;
+Em123_slot1 = Em123 + 0xCB90;
+Em124_slot1 = Em124 + 0xCB90;
+Em125_slot1 = Em125 + 0xCB90;
+Em126_slot1 = Em126 + 0xCB90;
+Em127_slot1 = Em127 + 0xCB90;
+Em128_slot1 = Em128 + 0xCB90;
+Em129_slot1 = Em129 + 0xCB90;
+Em12a_slot1 = Em12a + 0xCB90;
+Em12b_slot1 = Em12b + 0xCB90;
+Em12c_slot1 = Em12c + 0xCB90;
+Em12d_slot1 = Em12d + 0xCB90;
+Em12e_slot1 = Em12e + 0xCB90;
+Em12f_slot1 = Em12f + 0xCB90;
+Em130_slot1 = Em130 + 0xCB90;
+Em131_slot1 = Em131 + 0xCB90;
+Em133_slot1 = Em133 + 0xCB90;
+Em134_slot1 = Em134 + 0xCB90;
+Em136_slot1 = Em136 + 0xCB90;
+Em137_slot1 = Em137 + 0xCB90;
+Em138_slot1 = Em138 + 0xCB90;
+Em13a_slot1 = Em13a + 0xCB90;
+Em13b_slot1 = Em13b + 0xCB90;
+Em13e_slot1 = Em13e + 0xCB90;
+Em13f_slot1 = Em13f + 0xCB90;
+/* where the main program's uninitialised variables start and end */
+gGameBssStart = ovl001_BSS_START;
+gGameBssEnd = ovl001_BSS_END;
+/* the overlays' second area, where ovl002, ovl004, ovl005 and ovl010 load: the menu reads its text files into it */
+gFileTextBuffer = ovl002_VRAM;
+/* the end of the highest overlay, so of all the program's RAM: the depth buffer starts there (game_thread.cpp) */
+gStaticRamEnd = ovl004_BSS_END;
+/* libultra's variables at a fixed address: Nintendo's boot code (IPL3) puts the size of the RAM here */
+osMemSize = 0x80000318;
